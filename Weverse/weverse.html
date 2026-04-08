@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weverse | Beyond the Stage</title>
+    <style>
+        /* ================= 基础变量与全局设定 ================= */
+        :root {
+            --bg-base: #11131a; /* 更深邃的高级灰蓝底色 */
+            --bg-surface: #1e212b; /* 卡片底色 */
+            --bg-glass: rgba(30, 33, 43, 0.7);
+            --text-main: #f8f9fa;
+            --text-muted: #8b92a5;
+            --accent-blue: #8ca8d1; /* 低饱和度的高级蓝 */
+            --accent-pink: #d988a1; /* 低饱和度的高级粉 */
+            --border-light: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(255, 255, 255, 0.2);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-subtle: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* ================= 导航栏 ================= */
+        .navbar {
+            position: fixed; top: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 5%;
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-light);
+            z-index: 1000;
+        }
+
+        .nav-left { display: flex; align-items: center; gap: 40px; }
+        .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .nav-links { display: flex; gap: 24px; }
+        .nav-links a { 
+            color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 600; 
+            transition: color 0.3s; 
+        }
+        .nav-links a.active, .nav-links a:hover { color: var(--text-main); }
+        
+        .nav-right { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--text-muted); }
+        .nav-avatar { width: 28px; height: 28px; border-radius: 50%; background: #555; object-fit: cover;}
+
+        /* ================= 首屏 Hero Section ================= */
+        .hero {
+            position: relative;
+            height: 80vh; min-height: 600px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; margin-top: 60px;
+            /* 叠加多层渐变，模拟高级打光感 */
+            background: 
+                radial-gradient(circle at center, transparent 0%, var(--bg-base) 90%),
+                linear-gradient(to bottom, rgba(17,19,26,0.1), rgba(17,19,26,1)),
+                url('1143890227.webp') center 20%/cover no-repeat;
+        }
+
+        .hero-tags { display: flex; gap: 10px; margin-bottom: 20px; }
+        .hero-tag { background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); padding: 4px 12px; border-radius: 20px; font-size: 11px; backdrop-filter: blur(5px); }
+
+        .hero h1 {
+            font-size: 3.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 16px;
+            background: linear-gradient(180deg, #fff 0%, #a0a5b5 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin-bottom: 30px; font-weight: 400; }
+
+        .cta-btn {
+            background: #fff; color: #000; font-weight: 700; font-size: 14px;
+            padding: 14px 32px; border-radius: 30px; border: none; cursor: pointer;
+            transition: all 0.3s ease; box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+        .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,255,255,0.3); }
+
+        /* ================= 页面主内容区约束 ================= */
+        .container { max-width: 1200px; margin: 0 auto; padding: 60px 5%; }
+        .section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; display: flex; align-items: baseline; gap: 10px;}
+        .section-subtitle { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; margin-bottom: 30px;}
+
+        /* ================= 1. My Feed (瀑布流卡片) ================= */
+        .feed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 80px;
+        }
+
+        .card {
+            background: var(--bg-surface); border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg); overflow: hidden;
+            transition: all 0.3s ease; display: flex; flex-direction: column;
+        }
+        .card:hover { border-color: var(--border-focus); transform: translateY(-4px); box-shadow: var(--shadow-subtle); }
+
+        .card-header { padding: 16px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
+        
+        .card-img-container { position: relative; width: 100%; height: 200px; padding: 0 16px; }
+        .card-img-container img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md); }
+        
+        .live-badge {
+            position: absolute; top: 10px; right: 26px; background: rgba(235, 87, 87, 0.9);
+            color: #fff; font-size: 10px; font-weight: bold; padding: 4px 8px; border-radius: 4px;
+        }
+
+        .card-body { padding: 16px; flex-grow: 1; }
+        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; line-height: 1.3;}
+        .card-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; margin-bottom: 16px;}
+        
+        .card-stats { display: flex; gap: 16px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-light); padding-top: 16px;}
+
+        /* ================= 2. Fan Hub (侧边栏布局) ================= */
+        .fanhub-layout {
+            display: grid; grid-template-columns: 240px 1fr; gap: 24px;
+            background: var(--bg-surface); border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg); padding: 24px; margin-bottom: 80px;
+        }
+
+        .fanhub-sidebar { display: flex; flex-direction: column; gap: 8px; border-right: 1px solid var(--border-light); padding-right: 24px;}
+        .sidebar-item { padding: 10px 16px; border-radius: 8px; font-size: 14px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 10px;}
+        .sidebar-item.active { background: rgba(255,255,255,0.05); color: var(--text-main); font-weight: 600;}
+        .sidebar-item:hover:not(.active) { background: rgba(255,255,255,0.02); }
+
+        .fanhub-content { display: flex; flex-direction: column; }
+        .challenge-banner { width: 100%; height: 200px; border-radius: var(--radius-md); object-fit: cover; margin-bottom: 20px;}
+        .progress-bar-container { background: rgba(0,0,0,0.3); height: 8px; border-radius: 4px; margin: 20px 0; overflow: hidden;}
+        .progress-bar { background: var(--accent-blue); height: 100%; width: 82%; }
+
+        /* ================= 3. AI Virtual Companion (内嵌介绍区) ================= */
+        .ai-section {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+        }
+        
+        /* 模拟聊天界面 */
+        .mockup-chat {
+            background: linear-gradient(145deg, #232733, #1a1d26); border: 1px solid var(--border-light);
+            border-radius: 20px; padding: 24px; box-shadow: var(--shadow-subtle);
+        }
+        .mockup-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-light); padding-bottom: 16px;}
+        .mockup-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-blue); display: flex; justify-content: center; align-items: center; font-size: 20px;}
+        .chat-bubble { padding: 14px 18px; border-radius: 16px; font-size: 14px; margin-bottom: 16px; max-width: 85%; line-height: 1.5;}
+        .bubble-user { background: rgba(255,255,255,0.05); color: var(--text-main); margin-left: auto; border-bottom-right-radius: 4px;}
+        .bubble-ai { background: rgba(140, 168, 209, 0.15); border: 1px solid rgba(140, 168, 209, 0.3); color: var(--text-main); border-bottom-left-radius: 4px;}
+        .mockup-input { background: rgba(0,0,0,0.3); border: 1px solid var(--border-light); padding: 12px 16px; border-radius: 30px; color: var(--text-muted); font-size: 13px; margin-top: 10px;}
+
+        .ai-info h3 { font-size: 2rem; font-weight: 800; margin-bottom: 16px;}
+        .ai-info p { color: var(--text-muted); margin-bottom: 20px; font-size: 0.95rem; line-height: 1.6;}
+        
+        /* ================= 右下角悬浮部件 ================= */
+        .fab-widget {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            background: #fff; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.2); z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+            transition: transform 0.3s;
+        }
+        .fab-widget:hover { transform: scale(1.05); }
+        .fab-widget svg { width: 30px; fill: #11131a; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="logo">weverse</div>
+            <div class="nav-links">
+                <a href="#" class="active">My Feed</a>
+                <a href="#">Community</a>
+                <a href="#">Live</a>
+                <a href="#">Shop</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span>EN / 中文</span>
+            <span>🔍</span>
+            <img src="Unknown2.jpeg" alt="User" class="nav-avatar">
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-tags">
+            <span class="hero-tag">[Personalized Gate]</span>
+            <span class="hero-tag">[UX: Findability]</span>
+        </div>
+        <h1>BEYOND THE STAGE.<br>CONNECTING TO HEART.</h1>
+        <p>Experience a new dimension of fan connection. Optimized for your universe, breaking the boundaries of physical distance.</p>
+        <button class="cta-btn">MEET YOUR AI STAR GUIDE.</button>
+    </header>
+
+    <div class="container">
+        
+        <h2 class="section-title">My Feed <span class="section-subtitle">(Based on Lecture 6 principles: Personalization)</span></h2>
+        <div class="feed-grid">
+            
+            <div class="card">
+                <div class="card-header">Energy Exchange</div>
+                <div class="card-img-container">
+                    <img src="all-newjeans-music-videos-every-official-mv.jpg.jpg" alt="NewJeans">
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">NEWJEANS: BUNNY ENERGY</h3>
+                    <div class="card-meta"><img src="Unknown2.jpeg" class="nav-avatar" style="width:16px;height:16px;"> Official • 1 hour ago</div>
+                    <div class="card-stats">
+                        <span>💬 89</span> <span>🤍 58k</span> <span>↗ Share</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Live Broadcast</div>
+                <div class="card-img-container">
+                    <span class="live-badge">● LIVE</span>
+                    <img src="Unknown.jpeg" alt="BTS">
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">BTS GLOBAL COUNTDOWN</h3>
+                    <div class="card-meta">Real-time Translation Enabled</div>
+                    <div class="card-stats">
+                        <span>💬 120k</span> <span>🤍 2.5M</span> <span>↗ Share</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Truck Secrets</div>
+                <div class="card-img-container">
+                    <img src="Cortis-2.jpg.webp" alt="Enhypen">
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">ENHYPEN ROLLS: BEHIND-THE-SCENES</h3>
+                    <div class="card-meta">Exclusive VOD • Just now</div>
+                    <div class="card-stats">
+                        <span>💬 20</span> <span>🤍 24k</span> <span>↗ Share</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">Fan Hub: Our Story, We Define <span class="section-subtitle"></span></h2>
+        <div class="fanhub-layout">
+            <div class="fanhub-sidebar">
+                <div class="sidebar-item">⊞ List Views</div>
+                <div class="sidebar-item active">🏆 Challenge</div>
+                <div class="sidebar-item">⏱ Time Zones</div>
+                <div class="sidebar-item">⭐ Fan Support</div>
+                <div class="sidebar-item">👥 Users</div>
+            </div>
+            <div class="fanhub-content">
+                <img src="1143890227.webp" alt="Challenge" class="challenge-banner" style="object-position: top;">
+                <h3 style="font-size: 20px; margin-bottom: 8px;">BORN PINK COVER CHALLENGE</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Submit the fan-generated content to participate. Naturally integrated from all BLINKs globally to enhance fan content Findability.</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                    <span>Voting status</span>
+                    <span style="color: var(--text-main); font-weight: bold;">82.0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-section">
+            <div class="mockup-chat">
+                <div class="mockup-header">
+                    <div class="mockup-avatar">✨</div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 15px;">AI Companion</div>
+                        <div style="font-size: 12px; color: var(--accent-blue);">Digital Assistant</div>
+                    </div>
+                </div>
+                <div class="chat-bubble bubble-user">What is Aespa's schedule for next week?</div>
+                <div class="chat-bubble bubble-ai">The MYs are preparing! 🌟<br>Next week: Music Show on Friday! I've added a reminder to your Fan Calendar.</div>
+                <div class="mockup-input">Type a message...</div>
+            </div>
+            <div class="ai-info">
+                <h3>AI Virtual Companion</h3>
+                <p>The LLM-based technology application enables the digital companion to understand context and user intent. It offers emotional connection through conversational memory and personalized interaction[cite: 215, 275].</p>
+                <p>AI Companion offers direct schedule integration, pulling official data and matching it with the user's local time zone, solving the pain point of fragmented information[cite: 263, 277].</p>
+                <button class="cta-btn" style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--border-light);">Try Beta Version</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="fab-widget" title="Open AI Chat">
+        <svg viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
+        </svg>
+    </div>
+
+</body>
+</html>
